@@ -13,7 +13,10 @@ mkdir -p deploy/site/dashboard
 cp dashboard/index.html dashboard/dashboard.css dashboard/dashboard.js dashboard/data.js deploy/site/dashboard/
 git ls-files -z -- assets | while IFS= read -r -d '' file; do
   case "$file" in
-    *.js|*.jpg|*.jpeg|*.png|*.svg|*.webp)
+    assets/ui/_lab/*|*/demo.html|*/_hover-test.html) continue ;;
+  esac
+  case "$file" in
+    *.js|*.css|*.html|*.json|*.svg|*.jpg|*.jpeg|*.png|*.webp)
       install -D -m 0644 "$file" "deploy/site/$file"
       ;;
   esac
