@@ -1,8 +1,3 @@
-const TABLEAU_URL = "https://public.tableau.com/views/DATACO-DASHBOARD_GROUP1_3DSA2redesigned/Overview";
-const TABLEAU_W = 1247;
-const TABLEAU_HEIGHTS = { "Overview": 1200, "Sales & Markets": 700, "Delivery Performance": 600, "Order Explorer": 600 };
-const TABLEAU_EXTRA = 60;   
-
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const money=v=>"$"+v.toFixed(2);
@@ -18,7 +13,11 @@ function imgFail(el,id){ const exts=["jpg","jpeg","JPG","JPEG","png","webp"]; co
 const DEP_COLORS={"Fan Shop":"#c9f7e4","Apparel":"#fcc8ec","Golf":"#fdf2c4","Footwear":"#ddf3d1","Outdoors":"#fdc9c9","Technology":"#fde3c3","Fitness":"#c6e8fb","Discs Shop":"#ebcdf5","Health and Beauty":"#e2f7c4","Pet Shop":"#fff0c2","Book Shop":"#d9e4ff"};
 const DEAL_DEP="Fan Shop", DEAL=0.10;
 const FIX={"Under Armour Girls' Toddler Spine Surge Runni":"Under Armour Girls' Toddler Spine Surge Running Shoe"};
-const P=S.products.map(([id,name,cat,dep,price,units],i)=>({id,name:FIX[name]||name,cat,dep,price,units,rank:i+1,deal:dep===DEAL_DEP}));
+/* The DataCo dataset puts many products in the wrong department (a running shoe under Golf, dumbbells under Footwear).
+   The shop shows each product in the department and category it belongs to: [department, category] by product id.
+   Orders still send the dataset's own category and department (dataCat, dataDep) so the Google Sheet and dashboard match the DataCo data. */
+const WEB_DEPT={365:["Fitness", "Strength Training"],502:["Apparel", "Golf Apparel"],1014:["Fan Shop", "Water Sports"],191:["Footwear", "Running Shoes"],627:["Footwear", "Running Shoes"],403:["Footwear", "Cleats"],1004:["Fan Shop", "Hunting & Shooting"],1073:["Fan Shop", "Water Sports"],957:["Outdoors", "Cycling"],977:["Fan Shop", "Camping & Hiking"],116:["Footwear", "Slides"],565:["Apparel", "Soccer Jerseys"],885:["Golf", "Putter Grips"],728:["Apparel", "Golf Apparel"],804:["Golf", "Golf Gloves"],44:["Footwear", "Cleats"],926:["Golf", "Golf Accessories"],917:["Golf", "Golf Bags & Carts"],642:["Apparel", "Men's Clothing"],835:["Golf", "Golf Balls"],276:["Footwear", "Slides"],906:["Golf", "Putter Grips"],823:["Golf", "Golf Balls"],564:["Apparel", "Soccer Jerseys"],172:["Apparel", "Women's Clothing"],828:["Golf", "Golf Balls"],905:["Golf", "Putter Grips"],797:["Golf", "Golf Gloves"],775:["Golf", "Golf Accessories"],793:["Golf", "Golf Gloves"],703:["Golf", "Golf Clubs"],893:["Golf", "Putter Grips"],924:["Golf", "Golf Accessories"],135:["Apparel", "Socks"],572:["Apparel", "Swimwear"],886:["Golf", "Putter Grips"],771:["Golf", "Golf Accessories"],792:["Golf", "Golf Gloves"],818:["Golf", "Golf Balls"],567:["Apparel", "Men's Clothing"],821:["Golf", "Golf Balls"],282:["Footwear", "Slides"],249:["Footwear", "Running Shoes"],235:["Fitness", "Fitness Accessories"],778:["Golf", "Golf Accessories"],1362:["Discs Shop", "Video Games"],93:["Apparel", "Men's Clothing"],897:["Golf", "Putter Grips"],278:["Footwear", "Slides"],825:["Golf", "Golf Balls"],810:["Golf", "Golf Gloves"],134:["Apparel", "Women's Clothing"],822:["Golf", "Golf Balls"],273:["Footwear", "Slides"],37:["Footwear", "Cleats"],1350:["Apparel", "Children's Clothing"],1363:["Apparel", "Women's Clothing"],1349:["Technology", "Cameras"],1361:["Fan Shop", "Toys"],1359:["Pet Shop", "Pet Supplies"],1353:["Fan Shop", "Crafts & Hobbies"],1355:["Outdoors", "Lawn & Garden"],1354:["Discs Shop", "DVDs"],1351:["Technology", "Computers"],1358:["Discs Shop", "Music"],1352:["Technology", "Consumer Electronics"],1346:["Book Shop", "Books"],1356:["Health and Beauty", "First Aid"],1360:["Technology", "Wearables"],1348:["Discs Shop", "CDs"],24:["Fitness", "Training Gear"],724:["Apparel", "Golf Apparel"],251:["Footwear", "Running Shoes"],777:["Golf", "Golf Bags & Carts"],1357:["Apparel", "Men's Clothing"],1347:["Apparel", "Baby"],646:["Footwear", "Hiking Shoes"],359:["Footwear", "Training Shoes"],258:["Footwear", "Training Shoes"],306:["Fitness", "Heart Rate Monitors"],730:["Apparel", "Golf Apparel"],677:["Golf", "Golf Clubs"],295:["Fitness", "Activity Trackers"],78:["Footwear", "Basketball Shoes"],981:["Fan Shop", "Camping & Hiking"],691:["Golf", "Golf Clubs"],666:["Footwear", "Running Shoes"],607:["Golf", "Golf GPS"],725:["Apparel", "Golf Apparel"],647:["Footwear", "Hiking Shoes"],705:["Golf", "Golf Clubs"],715:["Golf", "Golf Clubs"],305:["Fitness", "Heart Rate Monitors"],786:["Golf", "Golf Bags & Carts"],35:["Fitness", "Balls"],671:["Golf", "Golf Clubs"],216:["Outdoors", "Cycling"],19:["Footwear", "Training Shoes"],625:["Footwear", "Basketball Shoes"],743:["Golf", "Golf Shoes"],982:["Fan Shop", "Camping & Hiking"],858:["Golf", "Golf GPS"],652:["Footwear", "Hiking Shoes"],311:["Fitness", "Activity Trackers"],773:["Golf", "Golf Bags & Carts"],1059:["Fan Shop", "Water Sports"],364:["Fitness", "Strength Training"],845:["Golf", "Golf GPS"],303:["Fitness", "GPS Watches"],768:["Golf", "Golf Bags & Carts"],203:["Technology", "Cameras"],58:["Outdoors", "Cycling"],61:["Outdoors", "Cycling"],127:["Fitness", "Table Tennis"],208:["Fitness", "Cardio Equipment"],860:["Golf", "Golf Accessories"],60:["Fitness", "Cardio Equipment"],226:["Fitness", "Strength Training"]};
+const P=S.products.map(([id,name,dataCat,dataDep,price,units],i)=>{const [dep,cat]=WEB_DEPT[id]||[dataDep,dataCat];return {id,name:FIX[name]||name,cat,dep,dataCat,dataDep,price,units,rank:i+1,deal:dep===DEAL_DEP}});
 const byId=new Map(P.map(p=>[p.id,p]));
 const sale=p=>p.deal?Math.round(p.price*(1-DEAL)*100)/100:p.price;
 const depCount={};P.forEach(p=>depCount[p.dep]=(depCount[p.dep]||0)+1);
@@ -48,19 +47,25 @@ $("best").innerHTML=P.slice(0,8).map(p=>card(p,true)).join("");
 $("opts").innerHTML=SHIP_ORDER.map(m=>`<div class="opt"><b>${m}</b><div>Promised: ${PROMISE[m]}</div><div>Typically arrives: <strong>${typical(m)}</strong></div></div>`).join("");
 $("perkShip").textContent=`5 markets, ${S.countries} countries`;
 
-let shopFilter="All", query="";
+let shopFilter="All", query="", sortBy="best";
+const SORTS={best:(x,y)=>x.rank-y.rank,plh:(x,y)=>sale(x)-sale(y)||x.rank-y.rank,phl:(x,y)=>sale(y)-sale(x)||x.rank-y.rank,az:(x,y)=>x.name.localeCompare(y.name),dep:(x,y)=>DEPS.indexOf(x.dep)-DEPS.indexOf(y.dep)||x.rank-y.rank};
 function renderShop(){
   const chips=["All","Deals",...DEPS];
   $("chips").innerHTML=chips.map(c=>`<button type="button" class="chip ${c===shopFilter?"on":""}" data-chip="${esc(c)}">${esc(c)}</button>`).join("");
   const q=query.toLowerCase();
-  const list=P.filter(p=>(shopFilter==="All"||(shopFilter==="Deals"?p.deal:p.dep===shopFilter)) && (!q||(p.name+" "+p.cat+" "+p.dep).toLowerCase().includes(q)));
+  const list=P.filter(p=>(shopFilter==="All"||(shopFilter==="Deals"?p.deal:p.dep===shopFilter)) && (!q||(p.name+" "+p.cat+" "+p.dep).toLowerCase().includes(q))).sort(SORTS[sortBy]);
   $("plist").innerHTML=list.map(p=>card(p,false)).join("")||`<div class="empty" style="grid-column:1/-1">No products match “${esc(query)}”. Try another word or pick All.</div>`;
 }
 
 /* cart */
 let cart=store.get("dataco-cart",{});
-let ship="Standard Class", pay="Debit card";
+let ship="Standard Class", pay="Debit card", market=store.get("dataco-market","USCA");
 const PAYS=["Debit card","Bank transfer","Cash","Online payment"];
+// Payment names as they appear in the DataCo dataset's "Type" column
+const PAY_TYPE={"Debit card":"DEBIT","Bank transfer":"TRANSFER","Cash":"CASH","Online payment":"PAYMENT"};
+const MARKETS=[["USCA","US & Canada"],["LATAM","Latin America"],["Europe","Europe"],["Pacific Asia","Pacific Asia"],["Africa","Africa"]];
+// Google Sheets link from config.js (empty = save in this browser only)
+const API=((window.DATACO_CONFIG||{}).ordersApiUrl||"").trim();
 function saveCart(){store.set("dataco-cart",cart); const n=Object.values(cart).reduce((a,b)=>a+b,0); $("cartLabel").textContent=n?`Cart (${n})`:"Cart";}
 function addToCart(id){cart[id]=(cart[id]||0)+1; saveCart(); toast("Added to cart");}
 const cartItems=()=>Object.entries(cart).map(([id,q])=>({p:byId.get(+id),q})).filter(x=>x.p);
@@ -72,17 +77,32 @@ function renderCart(){
     <div class="box">${items.map(({p,q})=>`<div class="line"><div class="thumb" style="background:${DEP_COLORS[p.dep]}">${IMG(p.id)?`<img class="pimg" src="${esc(IMG(p.id))}" alt="" onerror="imgFail(this,${p.id})">`:""}</div><div><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.dep)} · ${money(sale(p))} each</div></div>
       <div class="qty"><button type="button" data-q="${p.id}" data-d="-1" aria-label="Fewer">−</button><span>${q}</span><button type="button" data-q="${p.id}" data-d="1" aria-label="More">+</button></div><b>${money(sale(p)*q)}</b><button class="rm" type="button" data-rm="${p.id}">Remove</button></div>`).join("")}</div>
     <div class="box"><h3>Delivery</h3><div class="choices">${SHIP_ORDER.map(m=>`<button type="button" class="choice ${m===ship?"on":""}" data-ship="${m}"><b>${m}</b><span>Typically ${typical(m)}</span></button>`).join("")}</div>
+      <h3 style="margin-top:16px">Deliver to</h3><div class="pays">${MARKETS.map(([k,t])=>`<button type="button" class="chip ${k===market?"on":""}" data-market="${k}">${t}</button>`).join("")}</div>
       <h3 style="margin-top:16px">Payment</h3><div class="pays">${PAYS.map(x=>`<button type="button" class="chip ${x===pay?"on":""}" data-pay="${x}">${x}</button>`).join("")}</div></div></div>
     <div class="box"><h3>Order summary</h3><div class="sum"><div><span>Subtotal</span><span>${money(sub)}</span></div><div><span>Discount${disc?" (Fan Shop Week)":""}</span><span>−${money(disc)}</span></div><div><span>Shipping (${ship})</span><span>Free</span></div><div class="tot"><span>Total</span><span>${money(tot)}</span></div></div>
-      <button class="place" type="button" id="placeBtn">Place order</button><p class="small" style="margin:8px 0 0">Paying by ${pay.toLowerCase()}</p></div></div>`;
+      <button class="place" type="button" id="placeBtn" ${placing?"disabled":""}>${placing?"Placing order…":"Place order"}</button><p class="small" style="margin:8px 0 0">Paying by ${pay.toLowerCase()}</p></div></div>`;
 }
-let lastOrder=null, pendingTrack=null;
-function placeOrder(){
-  const items=cartItems(); if(!items.length) return;
+let lastOrder=null, pendingTrack=null, placing=false;
+/* Sends the order to the Google Sheet (see SETUP-NEW-ORDERS.md).
+   text/plain avoids a CORS "preflight", which Apps Script can't answer. */
+async function sendOrder(order){
+  const r=await fetch(API,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(order)});
+  const j=await r.json(); if(!j.ok) throw new Error(j.error||"Order not saved"); return j;
+}
+async function placeOrder(){
+  const items=cartItems(); if(!items.length||placing) return;
+  const total=Math.round(items.reduce((a,x)=>a+sale(x.p)*x.q,0)*100)/100;
+  const lines=items.map(({p,q})=>({pid:p.id,name:p.name,cat:p.dataCat,dep:p.dataDep,price:p.price,paid:sale(p),qty:q}));
+  const order={market,ship,pay,payType:PAY_TYPE[pay],items:lines};
   const mine=store.get("dataco-orders",[]);
-  const id=S.maxOrder+1+mine.length;
-  const total=items.reduce((a,x)=>a+sale(x.p)*x.q,0);
-  mine.push({id,d:new Date().toISOString().slice(0,10),ship,pay,n:items.reduce((a,x)=>a+x.q,0),total:Math.round(total*100)/100});
+  let id=S.maxOrder+1+mine.length, synced=false;
+  if(API){
+    placing=true; renderCart();
+    try{ const j=await sendOrder(order); id=j.orderId; synced=true; }
+    catch(err){ console.warn("Could not save order to Google Sheets:",err); toast("Saved on this device only (sheet not reachable)"); }
+    placing=false;
+  }
+  mine.push({id,d:new Date().toISOString().slice(0,10),ship,pay,market,n:items.reduce((a,x)=>a+x.q,0),total,items:lines,synced});
   store.set("dataco-orders",mine); cart={}; saveCart(); lastOrder=id;
   $("thanks").textContent=`THANKS! Order #${id}`; $("thanksSub").textContent=`${ship}, typically ${typical(ship)}. Total ${money(total)}, paid by ${pay.toLowerCase()}.`;
   location.hash="placed";
@@ -95,10 +115,12 @@ document.addEventListener("click",e=>{
   const q=e.target.closest("[data-q]"); if(q){const id=q.dataset.q; cart[id]=(cart[id]||0)+(+q.dataset.d); if(cart[id]<=0) delete cart[id]; saveCart(); renderCart(); return;}
   const r=e.target.closest("[data-rm]"); if(r){delete cart[r.dataset.rm]; saveCart(); renderCart(); return;}
   const s=e.target.closest("[data-ship]"); if(s){ship=s.dataset.ship; renderCart(); return;}
+  const mk=e.target.closest("[data-market]"); if(mk){market=mk.dataset.market; store.set("dataco-market",market); renderCart(); return;}
   const p=e.target.closest("[data-pay]"); if(p){pay=p.dataset.pay; renderCart(); return;}
   if(e.target.id==="placeBtn") placeOrder();
   if(e.target.id==="trackThis") pendingTrack=lastOrder;
 });
+$("sort").addEventListener("change",e=>{sortBy=e.target.value; renderShop();});
 $("q").addEventListener("input",e=>{query=e.target.value.trim(); shopFilter="All"; if(location.hash!=="#shop") location.hash="shop"; else renderShop();});
 
 /* track */
@@ -112,11 +134,18 @@ function findOrder(id){
   const [oid,d,st,sm,ds,real,sch,n,tot,pay,place]=line.split(","); const L=window.ORDERS.lk; const [city,country]=place.split("|");
   return {id:oid,d,st:L.st[st],ship:L.sm[sm],ds:L.ds[ds],real:+real,sch:+sch,n:+n,total:+tot,pay:L.pay[pay],city,country};
 }
+async function findSheetOrder(id){
+  try{ const j=await (await fetch(API)).json(); const rows=(j.rows||[]).filter(r=>String(r["Order Id"])===String(id)); if(!rows.length) return null;
+    const PAYN={DEBIT:"Debit card",TRANSFER:"Bank transfer",CASH:"Cash",PAYMENT:"Online payment"}; const r=rows[0];
+    return {mine:true,id,d:r["order date (DateOrders)"].split(" ")[0].replace(/^(\d+)\/(\d+)\/(\d{4})$/,(m,mo,da,y)=>`${y}-${mo.padStart(2,"0")}-${da.padStart(2,"0")}`),ship:r["Shipping Mode"],pay:PAYN[r["Type"]]||r["Type"],n:rows.reduce((a,x)=>a+(+x["Order Item Quantity"]||0),0),total:rows.reduce((a,x)=>a+(+x["Order Item Total"]||0),0)};
+  }catch(e){ return null; }
+}
 function track(id){
   id=String(id).replace(/\D/g,""); if(!id){$("trackOut").innerHTML=""; return;}
   $("ono").value=id; $("trackOut").innerHTML=`<div class="tcard small">Looking up order #${id}…</div>`;
-  loadOrders(()=>{
-    const o=findOrder(id);
+  loadOrders(async()=>{
+    let o=findOrder(id);
+    if(!o&&API&&+id>S.maxOrder) o=await findSheetOrder(id);
     if(!o){ $("trackOut").innerHTML=`<div class="tcard"><b>We couldn't find order #${esc(id)}.</b><p class="small" style="margin:6px 0 0">Past order numbers run from 1 to ${S.maxOrder}. Check the number on your confirmation and try again.</p></div>`; return; }
     let step, status, pill;
     if(o.mine){ step=1; status="Placed"; pill=["good","Payment received"]; }
@@ -138,19 +167,18 @@ function track(id){
 $("trackForm").addEventListener("submit",e=>{e.preventDefault(); track($("ono").value);});
 $("tryLine").addEventListener("click",e=>{const b=e.target.closest("[data-o]"); if(b) track(b.dataset.o);});
 
-/* ================= INSIGHTS (Tableau) ================= */
+/* Self-contained dashboard: no Tableau service or build step required. */
 function showTableau(){
-  const box=$("tableauBox");
-  if(!TABLEAU_URL){ box.innerHTML=`<p class="note">Paste your Tableau Public link into TABLEAU_URL at the top of app.js to show the dashboard here.</p>`; return; }
-  if(box.dataset.loaded) return;
-  if(!document.getElementById("tableauApi")){ const s=document.createElement("script"); s.type="module"; s.id="tableauApi"; s.src="https://public.tableau.com/javascripts/api/tableau.embedding.3.latest.min.js"; document.head.appendChild(s); }
-  const v=document.createElement("tableau-viz"); v.setAttribute("src",TABLEAU_URL.split("?")[0].replace(/\/app\/profile\/[^/]+\/viz\//,"/views/")); v.setAttribute("toolbar","bottom"); v.setAttribute("hide-tabs","false"); v.style.width=TABLEAU_W+"px"; v.style.display="block"; v.style.margin="0 auto";
-  const fit=name=>{ const h=(TABLEAU_HEIGHTS[name]||TABLEAU_HEIGHTS["Overview"])+TABLEAU_EXTRA; v.style.height=h+"px"; v.setAttribute("height",h); v.setAttribute("width",TABLEAU_W); };
-  fit("Overview");
-  const current=()=>{ try{ return v.workbook.activeSheet.name; }catch(e){ return null; } };
-  v.addEventListener("firstinteractive",()=>fit(current()));
-  v.addEventListener("tabswitched",e=>{ const n=(e.detail&&e.detail.newSheetName)||current(); fit(n); });
-  box.innerHTML=""; box.appendChild(v); box.dataset.loaded="1";
+ const box=$("tableauBox");if(box.dataset.loaded)return;
+ const frame=document.createElement('iframe');
+ frame.src='dashboard/index.html';frame.title='DataCo Supply Chain Dashboard';
+ frame.style.cssText='width:100%;height:1300px;border:0;display:block;border-radius:16px;';
+ window.addEventListener('message',event=>{
+  if(event.source!==frame.contentWindow)return;
+  if(location.protocol!=='file:' && event.origin!==location.origin)return;
+  if(event.data?.type==='dataco-dashboard-height' && Number.isFinite(event.data.height))frame.style.height=Math.min(12000,Math.max(400,event.data.height))+'px';
+ });
+ box.replaceChildren(frame);box.dataset.loaded='1';
 }
 
 /* ================= ROUTER ================= */
@@ -176,3 +204,26 @@ function route(){
 addEventListener("hashchange",route);
 let view="home";
 saveCart(); route();
+
+/* Orders saved on this device while the Google Sheet wasn't reachable (for example, before config.js had the link)
+   are sent to the sheet the next time the site opens, one by one. Each is marked synced right after it is saved,
+   and marked "sending" first, so a reload or a second tab never sends the same order twice.
+   Test orders with missing prices can't be saved by the sheet: they are marked skipped and left out. */
+async function syncLocalOrders(){
+  if(!API) return;
+  const mine=store.get("dataco-orders",[]); let sent=0;
+  for(const o of mine){
+    if(!o||o.synced||!Array.isArray(o.items)||!o.items.length) continue;
+    if(o.sending&&Date.now()-o.sending<120000) continue;
+    const ok=o.items.every(it=>Number.isFinite(+it.price)&&+it.price>0&&Number.isFinite(+it.paid)&&+it.qty>=1&&it.pid!=null);
+    if(!ok){o.synced=true; o.skipped=true; store.set("dataco-orders",mine); continue;}
+    o.sending=Date.now(); store.set("dataco-orders",mine);
+    try{
+      const j=await sendOrder({market:o.market,ship:o.ship,pay:o.pay,payType:PAY_TYPE[o.pay]||"DEBIT",items:o.items});
+      o.synced=true; o.sheetId=j.orderId; delete o.sending; sent++;
+    }catch(err){ console.warn("Could not send saved order",o.id,"to Google Sheets:",err); delete o.sending; store.set("dataco-orders",mine); break; }
+    store.set("dataco-orders",mine);
+  }
+  if(sent) toast(`${sent} saved order${sent===1?"":"s"} sent to the Google Sheet`);
+}
+syncLocalOrders();

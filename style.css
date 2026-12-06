@@ -216,3 +216,8 @@ body.wide footer{display:none}
 /* darken background photo and white text */
 .hero .r{background-size:cover;background-position:center}
 .dep .t.has-img{color:#fff;min-height:96px;display:flex;align-items:flex-end;padding:12px;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+/* department headings on All products */
+.depsec{grid-column:1/-1;margin:18px 0 0;font-size:22px;font-weight:700;display:flex;align-items:baseline;gap:10px;border-bottom:1px solid rgba(0,0,0,.08);padding-bottom:8px}.depsec:first-child{margin-top:0}.depsec span{font-size:13px;font-weight:500;opacity:.6}
+/* shop sort */
+.shopbar{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:22px}.shopbar .chips{margin-bottom:0;flex:1}
+.sortby{font-size:13px;font-weight:500;display:flex;align-items:center;gap:8px;white-space:nowrap}.sortby select{border:1px solid #b9c2bb;border-radius:8px;padding:5px 10px;font:inherit;background:#fff;color:var(--ink)}

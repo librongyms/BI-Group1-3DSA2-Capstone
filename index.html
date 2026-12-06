@@ -60,7 +60,14 @@
 <!-- SHOP -->
 <section id="v-shop" hidden>
   <h1 class="page">All products</h1>
-  <div class="chips" id="chips"></div>
+  <div class="shopbar"><div class="chips" id="chips"></div>
+    <label class="sortby">Sort by <select id="sort">
+      <option value="best">Best selling</option>
+      <option value="plh">Price: low to high</option>
+      <option value="phl">Price: high to low</option>
+      <option value="az">Name: A to Z</option>
+      <option value="dep">Department</option>
+    </select></label></div>
   <div class="grid4" id="plist"></div>
 </section>
 
@@ -89,7 +96,7 @@
     <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="b-dark" id="trackThis" href="#track">Track this order</a><a class="b-line" href="#home">Back to home</a></div></div>
 </section>
 
-<!-- INSIGHTS: our Tableau dashboard, embedded from Tableau Public -->
+<!-- INSIGHTS: coded dashboard using the supplied CSV -->
 <section id="v-insights" hidden>
   <h1 class="page">Insights</h1>
   <div id="tableauBox"></div>
@@ -101,6 +108,7 @@
 <div class="tip" id="tip" hidden></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="config.js"></script>
 <script src="assets/shop.js"></script>
 <script src="assets/product-images.js"></script>
 <script src="app.js"></script>
