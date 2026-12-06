@@ -241,7 +241,7 @@ function track(id){
     let o=findOrder(id);
     if(!o&&API&&+id>S.maxOrder) o=await findSheetOrder(id);
     if(!o){ const ids=await sheetOrderIds(), mine=store.get("dataco-orders",[]).map(x=>+x.id).filter(Boolean), last=Math.max(S.maxOrder,...ids,...mine);
-      $("trackOut").innerHTML=`<div class="box"><b>We couldn't find order ${esc(id)}.</b><p class="t-small muted">Past orders run from 1 to ${S.maxOrder}.${last>S.maxOrder?` Website orders run from ${S.maxOrder+1} to ${last}.`:""} Check the number on your confirmation and try again.</p></div>`; return; }
+      $("trackOut").innerHTML=`<div class="box"><b>We couldn't find order ${esc(id)}.</b><p class="t-small muted">Order numbers run from 1 to ${last}.</p></div>`; return; }
     let step, status, pill;
     if(o.mine){ step=1; status="Placed"; pill=["good","Payment received"]; }
     else {
