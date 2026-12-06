@@ -1,116 +1,297 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-type="product" data-radius="soft" data-buttons="solid" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DataCo</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="DataCo online store and supply chain insights. BI capstone by 3DSA2 Group 1.">
+<title>DataCo: sports and outdoor gear shipped to 164 countries</title>
+<meta name="description" content="Online store with 118 products in 12 departments, from kayaks to golf gloves, with delivery times taken from past orders. BI capstone by 3DSA2 Group 1.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DataCo: sports and outdoor gear shipped to 164 countries">
+<meta property="og:description" content="118 products in 12 departments, with delivery times taken from past orders.">
+<meta name="theme-color" content="#f3f7f4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600;9..40,700;9..40,800;9..40,900&display=swap">
-<link rel="stylesheet" href="style.css">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<style>
+:root {
+  --p-bg: #f3f7f4; --p-surface: #e3efe6; --p-ink: #1d1f1c; --p-muted: #666865;
+  --p-accent: #3f6a4b; --p-accent-ink: #f3f7f4; --p-action: #3f6a4b; --p-action-ink: #f3f7f4;
+  --p-inv-bg: #1d1f1c; --p-inv-surface: #292b28; --p-inv-ink: #f3f7f4; --p-inv-muted: #9a9d9a;
+  --p-inv-accent: #f3f7f4; --p-inv-accent-ink: #1d1f1c; --p-inv-action: #f3f7f4; --p-inv-action-ink: #1d1f1c;
+  --font-display: "Albert Sans", system-ui, sans-serif;
+  --font-text: "Albert Sans", system-ui, sans-serif;
+  --display-weight: 500;
+  --display-tracking: -0.02em;
+  --display-tracking-xl: -0.03em;
+}
+</style>
+<link rel="stylesheet" href="store.css">
+<link rel="stylesheet" href="pages.css">
 </head>
 <body>
-<div class="topline"></div>
-<header class="nav pad">
-  <div class="wrap">
-    <a class="logo" href="#home">DataCo</a>
-    <nav class="links" aria-label="Main">
-      <a href="#home" data-nav="home">Home</a>
-      <a href="#deals" data-nav="deals">Deals</a>
-      <a href="#track" data-nav="track">Track order</a>
-      <a href="#insights" data-nav="insights" class="ins">Insights</a>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <a class="nav__logo wordmark" href="#home" aria-label="DataCo home">Data<span>Co</span></a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item"><a class="nav__link" href="#home" data-nav="home">Home</a></div>
+      <div class="nav__item">
+        <a class="nav__link" href="#shop" data-nav="shop" data-dep="All">Shop <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">Sport</p>
+              <a href="#shop" data-dep="Golf">Golf<span>Clubs, balls, gloves and GPS watches</span></a>
+              <a href="#shop" data-dep="Footwear">Footwear<span>Running, training and hiking shoes</span></a>
+              <a href="#shop" data-dep="Fitness">Fitness<span>Gym machines, trackers and weights</span></a>
+              <a href="#shop" data-dep="Fan Shop">Fan Shop<span>Kayaks, camping gear and a bike</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">More</p>
+              <a href="#shop" data-dep="Apparel">Apparel<span>Tees, jerseys, shorts and socks</span></a>
+              <a href="#shop" data-dep="Technology">Technology<span>Laptop, cameras, smart watch</span></a>
+              <a href="#shop" data-dep="Home and Garden">Home and Garden<span>Crafts, a lawn mower and toys</span></a>
+              <a href="#shop" data-dep="All">All 118 products<span>Every department in one list</span></a>
+            </div>
+            <a class="menu-card span-3 start-10" href="#deals">
+              <div class="panel"><img class="frame__img" src="assets/img/photo-f167746157-500.jpg" alt="Five people paddling kayaks across a still lake"></div>
+              <span class="t-card">Fan Shop Week</span>
+              <span class="t-small muted">10% off kayaks, vests and safes</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#deals" data-nav="deals">Deals</a></div>
+      <div class="nav__item"><a class="nav__link" href="#delivery" data-nav="delivery">Delivery</a></div>
+      <div class="nav__item"><a class="nav__link" href="#track" data-nav="track">Track order</a></div>
+      <div class="nav__item"><a class="nav__link" href="#insights" data-nav="insights">Insights</a></div>
     </nav>
-    <div class="search"><input id="q" type="search" placeholder="Search products" aria-label="Search products"></div>
-    <a class="cartbtn" href="#cart"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="cartLabel">Cart</span></a>
+    <div class="nav__actions">
+      <a class="btn btn--primary cart-btn" href="#cart" data-nav="cart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="cartLabel">Cart</span><span class="cart-count" id="cartCount" hidden>0</span></a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
   </div>
 </header>
 
-<main class="pad">
-<div class="wrap">
+<main id="main">
 
-<!-- HOME -->
-<section id="v-home">
-  <div class="hero">
-    <div class="l">
-      <span class="tag">Fan Shop Week</span>
-      <h1>10.10 SALE !</h1>
-      <p>Up to 10% off everything in the Fan Shop.</p>
-      <div class="btns"><a class="b-mint" href="#shop" data-dep="Fan Shop">Shop Fan Shop</a><a class="b-ghost" href="#shop" data-dep="All">Browse all</a></div>
+  <!-- ============ HOME ============ -->
+  <div class="view" id="home">
+    <div class="wrap">
+      <section class="slider" id="slider" aria-roledescription="carousel" aria-label="Featured">
+        <div class="slide is-on" aria-roledescription="slide" aria-label="1 of 3">
+          <img src="assets/departments/fan-shop.jpg" alt="Camping and outdoor gear laid out on a wooden floor" fetchpriority="high">
+          <div class="slide__text">
+            <p class="eyebrow">118 products · 12 departments</p>
+            <h1>Sports and outdoor gear, shipped to 164 countries</h1>
+            <p>From kayaks to golf gloves, with delivery times taken from 65,752 real orders.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="#shop" data-dep="All">Shop the store</a><a class="btn btn--light" href="#departments" data-jump="departments">Browse departments</a></div>
+          </div>
+        </div>
+        <div class="slide" aria-roledescription="slide" aria-label="2 of 3" aria-hidden="true">
+          <img src="assets/img/photo-f167746157-1280.jpg" alt="Five people in red life vests paddling kayaks across a still lake" loading="lazy">
+          <div class="slide__text">
+            <p class="eyebrow">Fan Shop Week</p>
+            <h2>10% off every Fan Shop item</h2>
+            <p>Kayaks, life vests, a gun safe, a comfort bike and more: 8 items on sale.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="#deals" tabindex="-1">Shop the sale</a></div>
+          </div>
+        </div>
+        <div class="slide" aria-roledescription="slide" aria-label="3 of 3" aria-hidden="true">
+          <img src="assets/img/photo-f195963620-960.jpg" alt="Warehouse shelves stacked with boxed goods" loading="lazy" style="object-position:50% 35%">
+          <div class="slide__text">
+            <p class="eyebrow">Delivery</p>
+            <h2>Know when it arrives before you order</h2>
+            <p>Four options, all free. Each estimate comes from how long past orders really took.</p>
+            <div class="btn-row"><a class="btn btn--primary" href="#delivery" tabindex="-1">Check delivery times</a></div>
+          </div>
+        </div>
+        <div class="slider__ctrl">
+          <button type="button" class="round-btn" data-slide="-1" aria-label="Previous slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+          <div class="slider__dots" role="tablist" aria-label="Choose a slide">
+            <button type="button" role="tab" class="dot is-on" data-to="0" aria-label="Slide 1" aria-selected="true"></button>
+            <button type="button" role="tab" class="dot" data-to="1" aria-label="Slide 2" aria-selected="false"></button>
+            <button type="button" role="tab" class="dot" data-to="2" aria-label="Slide 3" aria-selected="false"></button>
+          </div>
+          <button type="button" class="round-btn" data-slide="1" aria-label="Next slide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+        </div>
+      </section>
+
+      <ul class="perks" aria-label="Why shop with DataCo">
+        <li><span class="perks__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg></span><span><b>4 delivery options</b><span>Same Day to Standard Class</span></span></li>
+        <li><span class="perks__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 4 6 4 9s-1 6-4 9c-3-3-4-6-4-9s1-6 4-9z"/></svg></span><span><b>Ships worldwide</b><span>5 markets, 164 countries</span></span></li>
+        <li><span class="perks__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span><b>Pay your way</b><span>Debit, transfer, cash or online</span></span></li>
+        <li><span class="perks__ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><b>Track any order</b><span>By its order number</span></span></li>
+      </ul>
+
+      <section class="blk" id="departments" aria-labelledby="dep-h">
+        <div class="blk__head">
+          <h2 id="dep-h">Shop by department</h2>
+          <div class="blk__side">
+            <a class="link" href="#shop" data-dep="All">See all 118 products</a>
+            <div class="carousel__nav"><button type="button" class="round-btn" data-scroll="-1" aria-label="Previous departments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" class="round-btn" data-scroll="1" aria-label="Next departments"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div>
+          </div>
+        </div>
+        <div class="carousel" id="deptRow" tabindex="0" aria-label="Departments"></div>
+      </section>
+
+      <section class="blk" id="best" aria-labelledby="best-h">
+        <div class="blk__head">
+          <h2 id="best-h">Best sellers</h2>
+          <div class="blk__side"><span class="t-small muted">Ranked by units sold across 65,752 past orders</span></div>
+        </div>
+        <div class="grid" id="bestGrid"></div>
+      </section>
     </div>
-    <div class="r"><div><div class="big">−10%</div><div class="small">Kayaks, life vests, safes and more</div></div></div>
   </div>
-  <div class="perks">
-    <div class="perk"><svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="5" width="24" height="17" rx="2"/><path d="M25 10h7l6 6v6H25z"/><circle cx="9" cy="25" r="3" fill="#fff"/><circle cx="31" cy="25" r="3" fill="#fff"/></svg><div><b>4 delivery options</b><span>Same Day to Standard Class</span></div></div>
-    <div class="perk"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="16" cy="16" r="14"/><path d="M2 16h28M16 2c4 4 6 9 6 14s-2 10-6 14c-4-4-6-9-6-14s2-10 6-14z"/></svg><div><b>Worldwide shipping</b><span id="perkShip">5 markets, 164 countries</span></div></div>
-    <div class="perk"><svg viewBox="0 0 40 30" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="3" width="38" height="24" rx="3"/><path d="M1 10h38"/><rect x="28" y="17" width="7" height="5" rx="1"/></svg><div><b>Pay your way</b><span>Debit, transfer, cash or online</span></div></div>
+
+  <!-- ============ SHOP ============ -->
+  <div class="view" id="shop" hidden>
+    <div class="wrap">
+      <div class="page-head">
+        <div><p class="crumbs"><a href="#home">Home</a> / <span id="shopCrumb">All products</span></p><h1 class="view__title" id="shopTitle">All products</h1></div>
+        <div class="shop-tools">
+          <div class="view__search"><label class="sr-only" for="q">Search products</label><input id="q" type="search" placeholder="Search products" autocomplete="off"></div>
+          <label class="sortbox"><span>Sort</span><select id="sort"><option value="best">Best selling</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="name">Name: A to Z</option></select></label>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <p class="t-small muted result-count" id="resultCount" aria-live="polite"></p>
+      <div class="grid" id="plist"></div>
+    </div>
   </div>
-  <div class="sechead"><h2 class="sec">Shop by department</h2><a href="#shop" data-dep="All">See all 11 departments</a></div>
-  <div class="deps" id="deps"></div>
-  <div class="sechead"><h2 class="sec">Best sellers</h2><span>Ranked by units sold</span></div>
-  <div class="grid4" id="best"></div>
-  <div class="panel">
-    <h2 class="sec">Delivery options</h2>
-    <p class="lead">Estimates are based on how long past orders actually took, not just the promised time.</p>
-    <div class="opts" id="opts"></div>
+
+  <!-- ============ DEALS ============ -->
+  <div class="view" id="deals" hidden>
+    <div class="wrap">
+      <p class="crumbs"><a href="#home">Home</a> / Deals</p>
+      <section class="promo" aria-labelledby="deals-h">
+        <div class="promo__copy">
+          <p class="eyebrow">Fan Shop Week</p>
+          <h1 id="deals-h">10% off every Fan Shop item</h1>
+          <p>The discount is taken off at checkout on all 8 Fan Shop products, priced from $29.99 to $399.98 before the discount.</p>
+          <div class="promo__facts"><div><b>8</b><span>items on sale</span></div><div><b>10%</b><span>off each</span></div><div><b>$40</b><span>off the safe</span></div></div>
+        </div>
+        <div class="promo__img"><img src="assets/img/photo-f167746157-1280.jpg" alt="Five people in red life vests paddling kayaks across a still lake" loading="lazy"></div>
+      </section>
+      <div class="blk__head"><h2>On sale now</h2><div class="blk__side"><span class="t-small muted">Prices shown with the discount</span></div></div>
+      <div class="grid" id="dealGrid"></div>
+    </div>
   </div>
-</section>
 
-<!-- SHOP -->
-<section id="v-shop" hidden>
-  <h1 class="page">All products</h1>
-  <div class="shopbar"><div class="chips" id="chips"></div>
-    <label class="sortby">Sort by <select id="sort">
-      <option value="best">Best selling</option>
-      <option value="plh">Price: low to high</option>
-      <option value="phl">Price: high to low</option>
-      <option value="az">Name: A to Z</option>
-      <option value="dep">Department</option>
-    </select></label></div>
-  <div class="grid4" id="plist"></div>
-</section>
-
-<!-- TRACK -->
-<section id="v-track" hidden>
-  <div class="track">
-    <h1 class="page">Track your order</h1>
-    <form class="trackform" id="trackForm">
-      <label for="ono">Order number<input id="ono" inputmode="numeric" placeholder="e.g. 77202" autocomplete="off"></label>
-      <button class="b-dark" type="submit">Track</button>
-    </form>
-    <div id="trackOut"></div>
-    <p class="try" id="tryLine">Try a past order: <button type="button" data-o="77202">77202</button><button type="button" data-o="75939">75939</button><button type="button" data-o="68000">68000</button><button type="button" data-o="2">2</button></p>
+  <!-- ============ DELIVERY ============ -->
+  <div class="view" id="delivery" hidden>
+    <div class="wrap">
+      <p class="crumbs"><a href="#home">Home</a> / Delivery</p>
+      <h1 class="view__title">Delivery options</h1>
+      <p class="lead">Shipping is free on every option. Each estimate is what 65,752 past orders really took, not just what the option promises.</p>
+      <div class="deliv">
+        <section class="est" aria-labelledby="est-h">
+          <h2 id="est-h">When would it arrive?</h2>
+          <p class="t-small muted">Pick an option to see the dates for an order placed today.</p>
+          <div class="est__opts" id="estOpts" role="radiogroup" aria-label="Delivery option"></div>
+          <div class="est__out" id="estOut" aria-live="polite"></div>
+        </section>
+        <div class="deliv__img"><img src="assets/img/photo-f195963620-960.jpg" alt="Warehouse shelves stacked with boxed goods and a row of trolleys" loading="lazy"></div>
+      </div>
+      <section class="blk" aria-labelledby="cmp-h">
+        <div class="blk__head"><h2 id="cmp-h">Promised and actual times</h2></div>
+        <div class="cmp" id="cmp"></div>
+        <p class="t-small muted">Pay by debit card, bank transfer, cash or online payment.</p>
+      </section>
+    </div>
   </div>
-</section>
 
-<!-- CART -->
-<section id="v-cart" hidden>
-  <h1 class="page">Your cart</h1>
-  <div id="cartOut"></div>
-</section>
+  <!-- ============ TRACK ============ -->
+  <div class="view" id="track" hidden>
+    <div class="wrap view--narrow">
+      <p class="crumbs"><a href="#home">Home</a> / Track order</p>
+      <h1 class="view__title">Track an order</h1>
+      <form class="trackform" id="trackForm">
+        <div class="field"><label for="ono">Order number</label><input id="ono" inputmode="numeric" autocomplete="off"></div>
+        <button class="btn btn--primary" type="submit">Track the order</button>
+      </form>
+      <div id="trackOut"></div>
+      <p class="try" id="tryLine">Try a past order: <button type="button" data-o="77202">77202</button><button type="button" data-o="75939">75939</button><button type="button" data-o="68000">68000</button><button type="button" data-o="2">2</button></p>
+    </div>
+  </div>
 
-<!-- PLACED -->
-<section id="v-placed" hidden>
-  <div class="okcard"><span class="badge">ORDER PLACED</span><h2 id="thanks">THANKS!</h2><p class="small" id="thanksSub" style="margin:0"></p>
-    <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="b-dark" id="trackThis" href="#track">Track this order</a><a class="b-line" href="#home">Back to home</a></div></div>
-</section>
+  <!-- ============ CART ============ -->
+  <div class="view" id="cart" hidden>
+    <div class="wrap">
+      <p class="crumbs"><a href="#home">Home</a> / Cart</p>
+      <h1 class="view__title">Your cart</h1>
+      <div id="cartOut"></div>
+    </div>
+  </div>
 
-<!-- INSIGHTS: coded dashboard using the supplied CSV -->
-<section id="v-insights" hidden>
-  <h1 class="page">Insights</h1>
-  <div id="tableauBox"></div>
-</section>
+  <div class="view" id="placed" hidden>
+    <div class="wrap view--narrow">
+      <div class="okcard"><p class="eyebrow">Order placed</p><h1 class="view__title" id="thanks">Thank you</h1><p id="thanksSub"></p>
+        <div class="btn-row"><a class="btn btn--primary" id="trackThis" href="#track">Track this order</a><a class="btn btn--secondary" href="#home">Back to the store</a></div></div>
+    </div>
+  </div>
 
-</div>
+  <!-- ============ INSIGHTS: the coded dashboard (dashboard/ folder, unchanged) ============ -->
+  <div class="view view--wide" id="insights" hidden>
+    <div class="wrap">
+      <h1 class="view__title">Insights</h1>
+      <div id="tableauBox"></div>
+    </div>
+  </div>
 </main>
-<footer class="pad"><div class="wrap"><span>DataCo · DSA4157 Business Intelligence Capstone · 3DSA2 Group 1</span><span>Data: DataCo Smart Supply Chain (Constante, 2019)</span></div></footer>
-<div class="tip" id="tip" hidden></div>
-<div class="toast" id="toast" hidden></div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a class="nav__logo wordmark" href="#home" aria-label="DataCo home">Data<span>Co</span></a>
+        <p>Sports and outdoor gear, sold online.</p>
+      </div>
+      <div class="site-footer__col"><h3>Shop</h3><ul><li><a href="#shop" data-dep="All">All products</a></li><li><a href="#home" data-jump="departments">Departments</a></li></ul></div>
+      <div class="site-footer__col"><h3>Deals</h3><ul><li><a href="#deals">Fan Shop Week</a></li></ul></div>
+      <div class="site-footer__col"><h3>Orders</h3><ul><li><a href="#delivery">Delivery options</a></li><li><a href="#track">Track an order</a></li><li><a href="#cart">Cart</a></li></ul></div>
+      <div class="site-footer__col"><h3>Insights</h3><ul><li><a href="#insights">Supply chain dashboard</a></li></ul></div>
+    </div>
+    <div class="site-footer__legal">
+      <span>&copy; 2026 DataCo · DSA4157 Business Intelligence Capstone · 3DSA2 Group 1</span>
+      <span>Data: DataCo Smart Supply Chain (Constante, 2019)</span>
+    </div>
+  </div>
+</footer>
+
+<!-- product quick view -->
+<dialog class="qv" id="qv" aria-labelledby="qvName">
+  <button type="button" class="qv__close round-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="qv__grid">
+    <div class="qv__img"><img id="qvImg" alt=""><span class="prod__off" id="qvOff" hidden>10% off</span></div>
+    <div class="qv__info">
+      <p class="eyebrow" id="qvDep"></p>
+      <h2 id="qvName"></h2>
+      <p class="qv__price" id="qvPrice"></p>
+      <dl class="qv__facts" id="qvFacts"></dl>
+      <div class="qv__buy">
+        <div class="qty"><button type="button" id="qvMinus" aria-label="One fewer">−</button><span id="qvQty">1</span><button type="button" id="qvPlus" aria-label="One more">+</button></div>
+        <button type="button" class="btn btn--primary" id="qvAdd">Add to cart</button>
+      </div>
+      <p class="t-small muted" id="qvShip"></p>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" hidden></div>
 
 <script src="config.js"></script>
 <script src="assets/shop.js"></script>
 <script src="assets/product-images.js"></script>
+<script src="assets/product-files.js"></script>
 <script src="app.js"></script>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
 </body>
 </html>
