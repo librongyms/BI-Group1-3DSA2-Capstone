@@ -55,3 +55,7 @@
 @media(min-width:901px) and (max-width:1549px){.seven:not(.few){grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:900px){.seven.few{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .livebadge{font-weight:700}.newtag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:6px;background:#c8703f;color:#fff;font-size:10px;font-weight:700;letter-spacing:.04em}
+.tab-5{grid-template-columns:1fr 1fr}.tab-5 .barrow{grid-template-columns:170px minmax(40px,1fr) 44px}.tab-5 .kpis{margin-bottom:0}@media(max-width:1100px){.tab-5{grid-template-columns:1fr}}
+
+/* long tab names (e.g. Customers & Orders) wrap instead of running past the button */
+nav button{white-space:normal;line-height:1.3}nav button span{flex:none}
