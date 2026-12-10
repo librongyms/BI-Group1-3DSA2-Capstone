@@ -212,27 +212,11 @@ function findOrder(id){
   const [oid,d,st,sm,ds,real,sch,n,tot,pay,place]=line.split(","); const L=window.ORDERS.lk; const [city,country]=place.split("|");
   return {id:oid,d,st:L.st[st],ship:L.sm[sm],ds:L.ds[ds],real:+real,sch:+sch,n:+n,total:+tot,pay:L.pay[pay],city,country};
 }
-/* Website orders live in the Google Sheet. The rows are fetched once and reused for a minute. */
-let sheetCache=null, sheetAt=0;
-async function sheetRows(){
-  if(!API) return [];
-  if(sheetCache&&Date.now()-sheetAt<60000) return sheetCache;
-  try{ const j=await (await fetch(API,{cache:"no-store"})).json(); if(j.ok){ sheetCache=j.rows||[]; sheetAt=Date.now(); } }catch(e){}
-  return sheetCache||[];
-}
-async function sheetOrderIds(){ return [...new Set((await sheetRows()).map(r=>+r["Order Id"]).filter(Boolean))].sort((a,b)=>a-b); }
 async function findSheetOrder(id){
-  const rows=(await sheetRows()).filter(r=>String(r["Order Id"])===String(id)); if(!rows.length) return null;
-  const PAYN={DEBIT:"Debit card",TRANSFER:"Bank transfer",CASH:"Cash",PAYMENT:"Online payment"}; const r=rows[0];
-  return {mine:true,id,d:String(r["order date (DateOrders)"]).split(" ")[0].replace(/^(\d+)\/(\d+)\/(\d{4})$/,(m,mo,da,y)=>`${y}-${mo.padStart(2,"0")}-${da.padStart(2,"0")}`),ship:r["Shipping Mode"],pay:PAYN[r["Type"]]||r["Type"],n:rows.reduce((a,x)=>a+(+x["Order Item Quantity"]||0),0),total:rows.reduce((a,x)=>a+(+x["Order Item Total"]||0),0)};
-}
-/* "Try an order" line: the newest website orders first, then a few from the DataCo history. */
-async function renderTryLine(){
-  const el=$("tryLine"); if(!el||el.dataset.done) return; el.dataset.done="1";
-  const mine=store.get("dataco-orders",[]).map(o=>+o.id).filter(Boolean);
-  const recent=[...new Set([...(await sheetOrderIds()),...mine])].sort((a,b)=>b-a).slice(0,3);
-  const past=[77202,75939,68000,2];
-  el.innerHTML="Try an order: "+recent.map(id=>`<button type="button" data-o="${id}">${id} <small>(new)</small></button>`).join("")+past.map(id=>`<button type="button" data-o="${id}">${id}</button>`).join("");
+  try{ const j=await (await fetch(API,{cache:"no-store"})).json(); const rows=(j.rows||[]).filter(r=>String(r["Order Id"])===String(id)); if(!rows.length) return null;
+    const PAYN={DEBIT:"Debit card",TRANSFER:"Bank transfer",CASH:"Cash",PAYMENT:"Online payment"}; const r=rows[0];
+    return {mine:true,id,d:String(r["order date (DateOrders)"]).split(" ")[0].replace(/^(\d+)\/(\d+)\/(\d{4})$/,(m,mo,da,y)=>`${y}-${mo.padStart(2,"0")}-${da.padStart(2,"0")}`),ship:r["Shipping Mode"],pay:PAYN[r["Type"]]||r["Type"],n:rows.reduce((a,x)=>a+(+x["Order Item Quantity"]||0),0),total:rows.reduce((a,x)=>a+(+x["Order Item Total"]||0),0)};
+  }catch(e){ return null; }
 }
 function track(id){
   id=String(id).replace(/\D/g,""); if(!id){$("trackOut").innerHTML=""; return;}
@@ -240,8 +224,7 @@ function track(id){
   loadOrders(async()=>{
     let o=findOrder(id);
     if(!o&&API&&+id>S.maxOrder) o=await findSheetOrder(id);
-    if(!o){ const ids=await sheetOrderIds(), mine=store.get("dataco-orders",[]).map(x=>+x.id).filter(Boolean), last=Math.max(S.maxOrder,...ids,...mine);
-      $("trackOut").innerHTML=`<div class="box"><b>We couldn't find order ${esc(id)}.</b><p class="t-small muted">Order numbers run from 1 to ${last}.</p></div>`; return; }
+    if(!o){ $("trackOut").innerHTML=`<div class="box"><b>We couldn't find order ${esc(id)}.</b><p class="t-small muted">Past order numbers run from 1 to ${S.maxOrder}. Check the number on your confirmation and try again.</p></div>`; return; }
     let step, status, pill;
     if(o.mine){ step=1; status="Placed"; pill=["good","Payment received"]; }
     else {
@@ -266,7 +249,7 @@ $("tryLine").addEventListener("click",e=>{const b=e.target.closest("[data-o]"); 
 function showTableau(){
  const box=$("tableauBox");if(box.dataset.loaded)return;
  const frame=document.createElement('iframe');
- frame.src='dashboard/index.html';frame.title='DataCo Supply Chain Dashboard';
+ frame.src='dashboard/index.html';frame.setAttribute('aria-label','DataCo Supply Chain Dashboard'); // aria-label, not title: a title shows a hover tooltip over the dashboard
  frame.style.cssText='width:100%;height:1300px;border:0;display:block;border-radius:16px;';
  window.addEventListener('message',event=>{
   if(event.source!==frame.contentWindow)return;
@@ -280,7 +263,7 @@ function showTableau(){
    #home, #shop, #deals, #delivery, #track, #cart, #placed, #insights are pages;
    a hash naming a part of the home page (#departments, #best) opens Home and scrolls to it. */
 const VIEWS=["home","shop","deals","delivery","track","cart","placed","insights"];
-const TITLES={home:"DataCo: sports and outdoor gear shipped to 164 countries",shop:"Shop all products · DataCo",deals:"Fan Shop Week deals · DataCo",delivery:"Delivery options · DataCo",track:"Track an order · DataCo",cart:"Your cart · DataCo",placed:"Order placed · DataCo",insights:"Insights · DataCo"};
+const TITLES={home:"DataCo Online Store",shop:"Shop all products · DataCo",deals:"Fan Shop Week deals · DataCo",delivery:"Delivery options · DataCo",track:"Track an order · DataCo",cart:"Your cart · DataCo",placed:"Order placed · DataCo",insights:"Insights · DataCo"};
 function route(){
   const h=location.hash.slice(1);
   let v=h.startsWith("insights")?"insights":h, part=null;
@@ -294,7 +277,6 @@ function route(){
   if(v==="delivery") renderDelivery();
   if(v==="home") window.syncDepts?.();
   if(v==="track"&&pendingTrack){track(pendingTrack);pendingTrack=null;}
-  if(v==="track") renderTryLine();
   document.body.classList.toggle("wide",v==="insights");
   if(v==="insights") showTableau();
   if(part) document.getElementById(part).scrollIntoView({behavior:calm()?"auto":"smooth"}); else window.scrollTo(0,0);
