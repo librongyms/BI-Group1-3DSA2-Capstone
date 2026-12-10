@@ -11,7 +11,8 @@
 <meta name="theme-color" content="#f3f7f4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..900&display=swap" rel="stylesheet">
+<!-- the font loads without holding up the page: on slow or no internet the page shows at once in the system font -->
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@400..900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
