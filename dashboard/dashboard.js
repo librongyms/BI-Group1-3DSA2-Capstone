@@ -130,14 +130,26 @@ function cohortCard(){const g=cohortData(),a=g.other[0]?100*g.other[1]/g.other[0
 /* ---------- Gift Finder: quiz answers saved by the store (assets/gifts.js, localStorage "dataco-gift-quiz") ---------- */
 function localQuiz(){try{return JSON.parse(localStorage.getItem('dataco-gift-quiz')||'[]')}catch(e){return []}}
 /* Quizzes from every phone come from the Google Sheet (GiftQuiz tab); quizzes in this browser not yet sent are added. */
-let sheetQuiz=null,quizSrc='this browser';
+/* Stable counts: the last good Sheet result is kept (also across reloads, in localStorage) so the numbers never
+   dip while a fetch is running or fails. A fetch only replaces it when it fully succeeds; a smaller result
+   (rows deleted in the Sheet) is accepted only after two fetches in a row agree, so one bad response can't drop the count. */
+const QCACHE='dataco-gift-quiz-sheet';
+let sheetQuiz=(()=>{try{return API?JSON.parse(localStorage.getItem(QCACHE)||'null'):null}catch(e){return null}})(),quizSrc=sheetQuiz?'all devices (Google Sheet)':'this browser',shrinkSeen=null,quizLoading=false,quizTried=false;
 const quizDate=v=>{const m=String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4}) (\d{1,2}):(\d{2})/);return m?new Date(+m[3],m[1]-1,+m[2],+m[4],+m[5]).toISOString():v};
-async function loadQuiz(){if(!API)return;try{const j=await (await fetch(API+(API.includes('?')?'&':'?')+'type=quiz',{cache:'no-store'})).json();if(j.ok&&j.quiz){sheetQuiz=(j.rows||[]).map(r=>({...r,t:quizDate(r.t),names:Object.fromEntries((r.picks||[]).map((p,i)=>[p,(r.names||[])[i]]))}));quizSrc='all devices (Google Sheet)';if(state.tab===5)render()}}catch(e){}}
-function giftLog(){const local=localQuiz();if(!sheetQuiz)return local;const ids=new Set(sheetQuiz.map(e=>e.id));return sheetQuiz.concat(local.filter(e=>!e.id||!ids.has(e.id))).sort((a,b)=>String(a.t).localeCompare(String(b.t)))}
+async function loadQuiz(){if(!API||quizLoading)return;quizLoading=true;try{const j=await (await fetch(API+(API.includes('?')?'&':'?')+'type=quiz',{cache:'no-store'})).json();
+ if(!(j&&j.ok&&j.quiz&&Array.isArray(j.rows))){if(!quizTried){quizTried=true;if(state.tab===5)render()}return}
+ const byId=new Map();for(const r of j.rows){if(!r||!r.id)continue;byId.set(r.id,{...r,t:quizDate(r.t),names:Object.fromEntries((r.picks||[]).map((p,i)=>[p,(r.names||[])[i]]))})} // one row per quiz id
+ const next=[...byId.values()],prev=sheetQuiz?sheetQuiz.length:0;
+ if(next.length<prev&&shrinkSeen!==next.length){shrinkSeen=next.length;return} shrinkSeen=null;
+ const changed=JSON.stringify(next)!==JSON.stringify(sheetQuiz);sheetQuiz=next;quizSrc='all devices (Google Sheet)';
+ try{localStorage.setItem(QCACHE,JSON.stringify(next))}catch(e){}
+ if(changed&&state.tab===5)render()}catch(e){if(!quizTried&&state.tab===5){quizTried=true;render()}}finally{quizLoading=false;quizTried=true}}
+function giftLog(){const local=localQuiz();if(!sheetQuiz)return API&&!quizTried?[]:local;const ids=new Set(sheetQuiz.map(e=>e.id));return sheetQuiz.concat(local.filter(e=>!e.id||(!ids.has(e.id)&&e.synced!==(e.added||[]).length))).sort((a,b)=>String(a.t).localeCompare(String(b.t)))}
 const GQ={who:{him:'Him',her:'Her',kid:'A kid or teen',santa:'Secret Santa',me:'Myself'},budget:{'25':'Under $25','50':'$25 to $50','150':'$50 to $150','400':'$150 to $400',big:'$400 and up'},likes:{golf:'Golf',run:'Running and fitness',out:'Outdoors and water',style:'Clothes and team colors',tech:'Tech and gadgets',home:'Home, music and hobbies',any:'Not sure'},when:{xmas:'Before Christmas Eve',ny:"Before New Year's Eve",any:'No rush'},style:{safe:'A sure thing',season:'A festive pick',wow:'A big wow'}};
 function cbars(entries,unit=''){if(!entries.length)return '<div class="empty">No answers yet.</div>';const max=Math.max(...entries.map(x=>x[1]),1)*1.08;return '<div class="bars">'+entries.map(([n,v])=>`<div class="barrow"><span>${esc(n)}</span><div class="track" role="img" aria-label="${esc(n)}: ${v}${unit}"><div style="width:${100*v/max}%"></div></div><b>${fmt(v)}${unit}</b></div>`).join('')+'</div>'}
 function count(log,key,keepOrder=true){const c=new Map();for(const e of log){for(const v of [].concat(e[key]||[]))c.set(v,(c.get(v)||0)+1)}return Object.keys(GQ[key]).filter(k=>c.has(k)).map(k=>[GQ[key][k],c.get(k)]).sort((a,b)=>keepOrder?0:b[1]-a[1])}
 function giftPage(){const log=giftLog(),n=log.length;
+ if(!n&&API&&!sheetQuiz&&!quizTried)return card('Gift finder answers','Loading quizzes from the Google Sheet…','<div class="empty">Loading…</div>','wide');
  if(!n)return card('Gift finder answers','No quizzes taken yet','<div class="empty">Open the store\'s Gift finder page, answer the 5 questions, then come back: every answer shows up here.</div>','wide');
  const added=log.filter(e=>(e.added||[]).length).length,shown=log.reduce((a,e)=>a+(e.picks||[]).length,0),adds=log.reduce((a,e)=>a+(e.added||[]).length,0);
  const rec=new Map(),add=new Map();for(const e of log){(e.picks||[]).forEach(id=>rec.set(id,(rec.get(id)||0)+1));(e.added||[]).forEach(id=>add.set(id,(add.get(id)||0)+1))}
