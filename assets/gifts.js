@@ -8,6 +8,19 @@
 const G=window.GIFT_DATA||{p:{},meta:{lines:180519,onTime:.452}};
 const stat=id=>G.p[id]||[0,0,G.meta.onTime,null,0];
 const LOG="dataco-gift-quiz";
+/* Quizzes also go to the Google Sheet in config.js (GiftQuiz tab), so quizzes taken on any phone show on the dashboard.
+   Each quiz has its own id; sending it again (after a cart add) updates the same row. If the sheet can't be reached,
+   the quiz stays in this browser and is sent the next time the site opens. */
+const newId=()=>Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,10);
+let quizSending=false, quizAgain=false;
+async function syncQuizzes(){
+  if(!API) return; if(quizSending){quizAgain=true; return;} quizSending=true; quizAgain=false;
+  try{ const log=store.get(LOG,[]);
+    for(const e of log){ if(!e.id) e.id=newId(); if(e.synced===e.added.length) continue;
+      try{ await sendOrder({type:"quiz",...e}); e.synced=e.added.length; store.set(LOG,log); }   // sendOrder posts JSON to the sheet (app.js)
+      catch(err){ console.warn("Gift quiz not sent to the sheet yet:",err); store.set(LOG,log); break; } }
+  } finally { quizSending=false; if(quizAgain) syncQuizzes(); }
+}
 
 const Q=[
  {k:"who",q:"Who is the gift for?",opts:[["him","Him","Partner, dad, brother or a friend"],["her","Her","Partner, mom, sister or a friend"],["kid","A kid or teen","Ages 3 to 17"],["santa","Secret Santa","Coworker or classmate, no size to guess"],["me","Myself","You earned it this year"]]},
@@ -114,15 +127,15 @@ function next(){ if(step<Q.length-1){step++; renderQ();} else showResults(); }
 function showResults(){
   picks=rank(ans); plan=shipPlan(ans.when);
   // log the answers for the dashboard
-  const log=store.get(LOG,[]); log.push({t:new Date().toISOString(),who:ans.who,budget:ans.budget,likes:ans.likes,when:ans.when,style:ans.style,picks:picks.map(r=>r.p.id),names:Object.fromEntries(picks.map(r=>[r.p.id,r.p.name])),added:[]});
-  store.set(LOG,log.slice(-1000)); logIdx=Math.min(log.length,1000)-1;
+  const log=store.get(LOG,[]); log.push({id:newId(),synced:-1,t:new Date().toISOString(),who:ans.who,budget:ans.budget,likes:ans.likes,when:ans.when,style:ans.style,picks:picks.map(r=>r.p.id),names:Object.fromEntries(picks.map(r=>[r.p.id,r.p.name])),added:[]});
+  store.set(LOG,log.slice(-1000)); logIdx=Math.min(log.length,1000)-1; syncQuizzes();
   document.querySelector("#tableauBox iframe")?.contentWindow?.postMessage({type:"dataco-gift-quiz-changed"},"*");
   const likes=(ans.likes||[]).filter(x=>x!=="any").map(k=>LIKE_NAME[k].toLowerCase());
   $("giftQuiz").hidden=true; document.querySelector(".gift-hero").hidden=true; const R=$("giftResults"); R.hidden=false;
   const seg=(r,k,cls,label)=>{const v=r.w[k]*r.part[k]/r.wsum*100; return v>0.5?`<span class="gs__seg ${cls}" style="width:${v}%" title="${label}: ${Math.round(v)} points"></span>`:"";};
   R.innerHTML=`<div class="gr__head"><div><p class="eyebrow">Your gift shortlist</p><h2 class="gr__title" tabindex="-1" id="grTitle">6 gifts for ${esc(WHO_NAME[ans.who])}, ${esc(BUDGET[ans.budget][2])}${likes.length?`, into ${esc(likes.join(", "))}`:""}</h2></div>
       <div class="btn-row"><button type="button" class="btn btn--secondary" data-gnav="restart">Start over</button></div></div>
-    <div class="gr__ship ${plan.late?"gr__ship--late":""}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><p>${plan.text}</p></div>
+    <div class="gr__ship ${plan.late?"gr__ship--late":""}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.6"/><circle cx="17" cy="18" r="1.6"/></svg><p>${plan.text}</p></div>
     <div class="grid gr__grid">${picks.map((r,i)=>{const p=r.p, sc=Math.round(Math.max(0,Math.min(1,r.score))*100); return `<article class="tile prod gift span-4">
       <button type="button" class="tile__media prod__open" data-qv="${p.id}" aria-label="Quick view: ${esc(p.name)}"><img src="${esc(IMG(p.id))}" alt="" loading="lazy" onerror="imgFail(this,${p.id})"><span class="gift__no">${i+1}</span>${p.deal?`<span class="prod__off">10% off</span>`:""}</button>
       <div class="gift__body">
@@ -147,7 +160,7 @@ document.addEventListener("click",e=>{
   const a=e.target.closest("[data-gadd]"); if(a){ const id=+a.dataset.gadd;
     if(plan) ship=plan.mode;                 // the cart opens with the delivery option that makes the deadline
     addToCart(id); toast(plan&&ans.when!=="any"?`Added. Delivery set to ${plan.mode}`:"Added to cart");
-    const log=store.get(LOG,[]); const entry=log[logIdx]; if(entry&&!entry.added.includes(id)){entry.added.push(id); store.set(LOG,log);}
+    const log=store.get(LOG,[]); const entry=log[logIdx]; if(entry&&!entry.added.includes(id)){entry.added.push(id); store.set(LOG,log); syncQuizzes();}
     a.textContent="Added"; a.classList.add("added"); setTimeout(()=>{a.textContent="Add to cart"; a.classList.remove("added");},1400); }
 });
 
@@ -157,4 +170,5 @@ function enter(){ if(location.hash!=="#gifts") return; if(!$("giftQuiz").innerHT
 addEventListener("hashchange",enter);
 if(location.hash==="#gifts"){ route(); enter(); }
 window.DataCoGifts={rank,shipPlan};
+syncQuizzes();   // send any quiz saved while offline
 })();
